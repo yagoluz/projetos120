@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Projetos 120</title>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#070707">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Projetos 120">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+<style>
+  :root{
+    --bg:#070707; --panel:#111; --panel2:#181818; --line:#2a2a2a;
+    --text:#f5f5f2; --muted:#8c8c88; --gold:#c9a86a; --gold2:#e4c88b;
+    --shadow:0 14px 40px rgba(0,0,0,.28);
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg);color-scheme:dark}
+  body{
+    margin:0;min-height:100vh;color:var(--text);
+    background:radial-gradient(circle at 82% -8%,rgba(201,168,106,.1),transparent 30%),var(--bg);
+    font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit}
+  .app{max-width:1180px;margin:auto;padding:18px 14px 96px}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:10px 4px 22px;border-bottom:1px solid var(--line)}
+  .brand small,.kicker,.eyebrow{display:block;color:var(--gold);font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+  .brand small{margin-bottom:7px}
+  .brand h1{margin:0;font-size:clamp(30px,6vw,58px);line-height:.9;letter-spacing:-.055em}
+  .week{text-align:right;color:var(--muted);font-size:12px}
+  .week strong{display:block;color:var(--text);font-size:13px;margin-bottom:3px}
+  .hero{display:grid;grid-template-columns:1.35fr .65fr;gap:12px;margin-top:14px}
+  .card{background:linear-gradient(180deg,var(--panel),#0d0d0d);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+  .today,.progress,.sleep-card,.workout-card,.food-card,.phase-card,.fast-card{padding:18px}
+  .today{min-height:190px;position:relative;overflow:hidden}
+  .today:after{content:"";position:absolute;width:180px;height:180px;border:1px solid rgba(201,168,106,.18);border-radius:50%;right:-70px;top:-60px}
+  .today h2{font-size:clamp(24px,5vw,42px);line-height:1.03;letter-spacing:-.04em;margin:12px 0 8px}
+  .focus{color:var(--muted);font-size:14px}
+  .quote{margin-top:22px;padding-top:15px;border-top:1px solid var(--line);color:var(--gold2);font-size:13px;font-style:italic;max-width:620px}
+  .progress{display:flex;flex-direction:column;justify-content:space-between}
+  .progress .n{font-size:46px;line-height:1;letter-spacing:-.05em;margin-top:12px}
+  .muted{color:var(--muted)}
+  .tiny{font-size:11px}
+  .bar{height:6px;border-radius:999px;background:#242424;overflow:hidden;margin-top:20px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:.3s}
+  .section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 10px}
+  .section-title h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:#d6d6d1}
+  .section-title span{font-size:11px;color:var(--muted)}
+  .days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+  .day{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;min-height:154px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:.18s;position:relative}
+  .day.current{border-color:rgba(201,168,106,.7)}
+  .day.done{background:linear-gradient(180deg,#17140f,#111)}
+  .day.done:before{content:"✓";position:absolute;right:10px;top:9px;color:var(--gold);font-weight:700}
+  .dow{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+  .date{font-size:22px;font-weight:650;margin-top:6px}
+  .workout{font-size:12px;line-height:1.25;margin-top:12px}
+  .tag{font-size:9px;color:var(--gold);margin-top:8px;text-transform:uppercase;letter-spacing:.1em}
+  .sleep-mini{font-size:11px;color:var(--muted);margin-top:10px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .sleep-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .sleep-btn,.fast-btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:10px 13px;cursor:pointer}
+  .sleep-btn.active,.fast-btn.active{border-color:var(--gold);color:var(--gold2);background:#1a1711}
+  .sleep-note{margin-top:12px;color:var(--muted);font-size:12px}
+  details{border-top:1px solid var(--line);padding:10px 0}
+  details:first-of-type{border-top:none}
+  summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;font-size:13px;font-weight:600}
+  summary::-webkit-details-marker{display:none}
+  summary span{color:var(--muted);font-size:11px;font-weight:400}
+  .exercise{margin-top:8px;color:#bdbdb9;font-size:12px;line-height:1.45}
+  .actions{display:flex;gap:8px;margin-top:15px}
+  .primary,.ghost{appearance:none;border-radius:12px;padding:12px 14px;cursor:pointer;border:1px solid var(--line)}
+  .primary{background:var(--gold);color:#0a0a0a;border-color:var(--gold);font-weight:750}
+  .ghost{background:transparent;color:var(--muted)}
+  .primary.doneBtn{background:#17140f;color:var(--gold2)}
+  .phase-card{margin-top:12px;display:grid;grid-template-columns:.65fr 1.35fr;gap:18px;align-items:center}
+  .phase-number{font-size:34px;font-weight:700;letter-spacing:-.05em;color:var(--gold2)}
+  .phase-text{font-size:13px;line-height:1.5}
+  .food-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .food-card h4{font-size:18px;margin:8px 0 14px;letter-spacing:-.03em}
+  .food-line{padding:8px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:12px}
+  .food-line:first-of-type{border-top:none}
+  .food-line b{font-weight:600}
+  .food-line span{color:var(--gold2);white-space:nowrap}
+  .fast-card{display:flex;justify-content:space-between;align-items:center;gap:18px}
+  .fast-copy h4{font-size:18px;margin:7px 0 4px}
+  .fast-copy p{margin:0;color:var(--muted);font-size:12px;line-height:1.45;max-width:720px}
+  .footer{margin-top:18px;color:#5f5f5c;font-size:10px;text-align:center;letter-spacing:.06em}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#ece9df;color:#111;padding:10px 14px;border-radius:999px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:920px){.food-grid{grid-template-columns:1fr 1fr}.days{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:680px){
+    .app{padding:12px 10px 88px}.top{align-items:flex-start}.hero,.grid2,.phase-card{grid-template-columns:1fr}
+    .days{display:flex;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory;scrollbar-width:none}
+    .days::-webkit-scrollbar{display:none}.day{min-width:142px;scroll-snap-align:start}
+    .food-grid{grid-template-columns:1fr}.fast-card{align-items:flex-start;flex-direction:column}
+  }
+
+  /* Projetos 120 AI */
+  .ai-fab{
+    position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;
+    border:1px solid rgba(201,168,106,.75);background:#111;box-shadow:0 14px 38px rgba(0,0,0,.45);
+    display:grid;place-items:center;cursor:pointer;z-index:80;transition:.18s
+  }
+  .ai-fab:hover{transform:translateY(-2px);background:#17140f}
+  .ai-face{width:24px;height:18px;position:relative}
+  .ai-face:before,.ai-face:after{
+    content:"";position:absolute;top:3px;width:3px;height:3px;background:var(--gold2);border-radius:50%
+  }
+  .ai-face:before{left:4px}.ai-face:after{right:4px}
+  .ai-mouth{
+    position:absolute;left:7px;right:7px;bottom:2px;height:5px;
+    border-bottom:1.5px solid var(--gold2);border-radius:0 0 12px 12px
+  }
+  .ai-panel{
+    position:fixed;right:18px;bottom:82px;width:min(390px,calc(100vw - 24px));height:min(620px,72vh);
+    z-index:79;background:#0d0d0d;border:1px solid #292929;border-radius:22px;
+    box-shadow:0 24px 80px rgba(0,0,0,.58);display:none;overflow:hidden
+  }
+  .ai-panel.open{display:flex;flex-direction:column}
+  .ai-head{
+    display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid var(--line)
+  }
+  .ai-id{display:flex;align-items:center;gap:10px}
+  .ai-avatar{
+    width:30px;height:30px;border-radius:50%;border:1px solid rgba(201,168,106,.55);
+    display:grid;place-items:center;background:#15130f
+  }
+  .ai-title{font-size:13px;font-weight:700}.ai-sub{font-size:10px;color:var(--muted);margin-top:2px}
+  .ai-close{background:none;border:0;color:#777;font-size:22px;cursor:pointer;padding:2px 5px}
+  .ai-messages{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:88%;padding:10px 12px;border-radius:14px;font-size:12.5px;line-height:1.5;white-space:pre-wrap}
+  .msg.user{align-self:flex-end;background:#1c1811;border:1px solid #3a3020;color:#f3ead7}
+  .msg.ai{align-self:flex-start;background:#151515;border:1px solid #242424;color:#ededeb}
+  .msg.meta{align-self:center;background:transparent;color:#666;padding:2px;font-size:10px}
+  .ai-input-wrap{padding:10px;border-top:1px solid var(--line);background:#0b0b0b}
+  .ai-input-row{display:flex;gap:8px;align-items:flex-end}
+  .ai-input{
+    flex:1;resize:none;min-height:42px;max-height:110px;border-radius:13px;border:1px solid #2b2b2b;
+    background:#151515;color:var(--text);padding:11px 12px;outline:none
+  }
+  .ai-input:focus{border-color:rgba(201,168,106,.6)}
+  .ai-send{
+    min-width:44px;height:42px;border:0;border-radius:12px;background:var(--gold);color:#090909;
+    font-weight:800;cursor:pointer
+  }
+  .ai-hint{font-size:9px;color:#5f5f5c;margin:7px 3px 0}
+  @media(max-width:680px){
+    .ai-fab{right:12px;bottom:12px}
+    .ai-panel{right:8px;bottom:76px;width:calc(100vw - 16px);height:72vh;border-radius:20px}
+  }
+
+
+  .ai-tools{display:flex;align-items:center;gap:4px}
+  .ai-gear{
+    background:none;border:0;color:#8c8c88;font-size:18px;cursor:pointer;padding:4px 6px;
+    border-radius:8px
+  }
+  .ai-gear:hover{background:#171717;color:var(--gold2)}
+  .ai-settings{
+    position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.68);display:none;
+    align-items:center;justify-content:center;padding:18px
+  }
+  .ai-settings.open{display:flex}
+  .settings-card{
+    width:min(430px,100%);background:#0d0d0d;border:1px solid #2b2b2b;border-radius:20px;
+    padding:18px;box-shadow:0 24px 80px rgba(0,0,0,.62)
+  }
+  .settings-card h3{margin:7px 0 4px;font-size:20px;letter-spacing:-.03em}
+  .settings-card p{margin:0 0 16px;color:var(--muted);font-size:11px;line-height:1.5}
+  .field{margin-top:12px}
+  .field label{display:block;font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px}
+  .field input,.field select{
+    width:100%;height:44px;border-radius:12px;border:1px solid #2b2b2b;background:#151515;color:var(--text);
+    padding:0 12px;outline:none
+  }
+  .field input:focus,.field select:focus{border-color:rgba(201,168,106,.6)}
+  .settings-actions{display:flex;gap:8px;margin-top:16px}
+  .settings-actions button{flex:1}
+  .key-status{font-size:10px;margin-top:8px;color:#72726f}
+  .key-status.ok{color:var(--gold2)}
+
+
+  .system-block{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .system-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .system-grid button{width:100%}
+  .system-note{font-size:10px;line-height:1.45;color:var(--muted);margin-top:8px}
+  .install-note{font-size:10px;line-height:1.45;color:var(--gold2);margin-top:8px;display:none}
+  .file-input{display:none}
+  .status-pill{
+    display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;
+    padding:6px 9px;font-size:9px;color:var(--muted);margin-top:8px
+  }
+  .status-dot{width:6px;height:6px;border-radius:50%;background:#666}
+  .status-pill.ok .status-dot{background:var(--gold)}
+  @media(max-width:420px){.system-grid{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><small>Sistema pessoal</small><h1>Projetos 120</h1></div>
+    <div class="week"><strong id="weekLabel">Semana 1/12</strong><span id="dateRange"></span></div>
+  </header>
+
+  <section class="hero">
+    <div class="card today">
+      <div class="kicker">Hoje</div>
+      <h2 id="todayTitle"></h2>
+      <div class="focus" id="todayFocus"></div>
+      <div class="quote" id="todayQuote"></div>
+    </div>
+    <div class="card progress">
+      <div><div class="kicker">Semana</div><div class="n"><span id="doneCount">0</span><span style="color:#555">/4</span></div><div class="muted tiny">treinos de força concluídos</div></div>
+      <div class="bar"><i id="progressBar"></i></div>
+    </div>
+  </section>
+
+  <section class="card phase-card">
+    <div>
+      <div class="kicker">Progressão</div>
+      <div class="phase-number" id="phaseName"></div>
+    </div>
+    <div class="phase-text" id="phaseText"></div>
+  </section>
+
+  <div class="section-title"><h3>Semana</h3><span>toque em um dia</span></div>
+  <section class="days" id="days"></section>
+
+  <div class="section-title"><h3>Registro do dia</h3><span id="selectedDateLabel"></span></div>
+  <section class="grid2">
+    <div class="card sleep-card">
+      <div class="kicker">Sono</div>
+      <div style="font-size:22px;font-weight:650;margin-top:10px">Quantas horas?</div>
+      <div class="sleep-row" id="sleepButtons"></div>
+      <div class="sleep-note" id="sleepNote"></div>
+    </div>
+    <div class="card workout-card">
+      <div class="kicker">Treino</div>
+      <div id="workoutDetails" style="margin-top:10px"></div>
+      <div class="actions">
+        <button class="primary" id="doneBtn">Marcar treino feito</button>
+        <button class="ghost" id="resetDayBtn">Limpar dia</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-title"><h3>Base da alimentação</h3><span>mínimo → máximo</span></div>
+  <section class="food-grid">
+    <div class="card food-card">
+      <div class="eyebrow">Primeira refeição</div><h4>Manhã</h4>
+      <div class="food-line"><b>Ovos</b><span>2 → 3 un.</span></div>
+      <div class="food-line"><b>Banana</b><span>1 → 1 un.</span></div>
+      <div class="food-line"><b>Tapioca</b><span>40 → 70 g</span></div>
+      <div class="food-line"><b>Café preto</b><span>1 → 2 xíc.</span></div>
+    </div>
+    <div class="card food-card">
+      <div class="eyebrow">Principal</div><h4>Almoço</h4>
+      <div class="food-line"><b>Frango / peixe / fígado</b><span>130 → 180 g</span></div>
+      <div class="food-line"><b>Arroz cozido</b><span>100 → 150 g</span></div>
+      <div class="food-line"><b>Feijão</b><span>100 → 150 g</span></div>
+      <div class="food-line"><b>Verduras / legumes</b><span>livre</span></div>
+    </div>
+    <div class="card food-card">
+      <div class="eyebrow">Opcional</div><h4>Lanche</h4>
+      <div class="food-line"><b>Ovos</b><span>2 → 3 un.</span></div>
+      <div class="food-line"><b>Fruta</b><span>1 → 2 un.</span></div>
+      <div class="food-line"><b>Pasta de amendoim</b><span>10 → 20 g</span></div>
+    </div>
+    <div class="card food-card">
+      <div class="eyebrow">Fechamento</div><h4>Jantar</h4>
+      <div class="food-line"><b>Frango / peixe / ovos</b><span>120 → 170 g*</span></div>
+      <div class="food-line"><b>Arroz cozido</b><span>80 → 130 g</span></div>
+      <div class="food-line"><b>Feijão</b><span>80 → 120 g</span></div>
+      <div class="food-line"><b>Verduras / legumes</b><span>livre</span></div>
+      <div class="tiny muted" style="margin-top:8px">*Se usar ovos: 3–4 unidades.</div>
+    </div>
+  </section>
+
+  <div class="section-title"><h3>Jejum opcional</h3><span>domingo</span></div>
+  <section class="card fast-card">
+    <div class="fast-copy">
+      <div class="eyebrow">Leve, não agressivo</div>
+      <h4>12 → 14 horas</h4>
+      <p>Do jantar de sábado até a primeira refeição de domingo. Ajuda apenas se facilitar comer menos na semana. Não é necessário para perder gordura. Por enquanto, evite jejuns de 16–24 h porque seu foco também é recuperar músculo e melhorar o sono.</p>
+    </div>
+    <button class="fast-btn" id="fastBtn">Marcar jejum</button>
+  </section>
+
+  <div class="footer">Projetos 120 v1.1 PWA • dados locais + backup manual • ciclo: 24/08/2026</div>
+</div>
+
+
+<section class="ai-settings" id="aiSettings">
+  <div class="settings-card">
+    <div class="eyebrow">120 AI</div>
+    <h3>Configurar inteligência</h3>
+    <p>A chave fica salva apenas no armazenamento deste navegador. Em um aparelho diferente, configure novamente.</p>
+    <div class="field">
+      <label for="groqKey">Chave Groq</label>
+      <input id="groqKey" type="password" autocomplete="off" placeholder="gsk_..." />
+      <div class="key-status" id="keyStatus">Nenhuma chave configurada.</div>
+    </div>
+    <div class="field">
+      <label for="groqModel">Modelo</label>
+      <select id="groqModel">
+        <option value="openai/gpt-oss-20b">GPT-OSS 20B · rápido/econômico</option>
+        <option value="openai/gpt-oss-120b">GPT-OSS 120B · mais forte</option>
+      </select>
+    </div>
+    <div class="settings-actions">
+      <button class="ghost" id="clearKeyBtn">Apagar chave</button>
+      <button class="primary" id="saveKeyBtn">Salvar neste celular</button>
+    </div>
+    <div class="system-block">
+      <div class="eyebrow">Sistema</div>
+      <div class="system-grid">
+        <button class="ghost" id="installBtn">Instalar app</button>
+        <button class="ghost" id="exportBtn">Exportar backup</button>
+        <button class="ghost" id="importBtn">Restaurar backup</button>
+        <button class="ghost" id="persistBtn">Proteger dados</button>
+      </div>
+      <input class="file-input" type="file" id="importFile" accept=".json,application/json">
+      <div class="status-pill" id="storageStatus"><span class="status-dot"></span><span>armazenamento padrão</span></div>
+      <div class="install-note" id="installNote"></div>
+      <div class="system-note">O backup não exporta sua chave da IA. Preserve o arquivo de backup fora do navegador.</div>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast">Salvo</div>
+
+<button class="ai-fab" id="aiFab" aria-label="Abrir assistente">
+  <div class="ai-face"><div class="ai-mouth"></div></div>
+</button>
+
+<section class="ai-panel" id="aiPanel" aria-label="Chat Projetos 120">
+  <div class="ai-head">
+    <div class="ai-id">
+      <div class="ai-avatar"><div class="ai-face"><div class="ai-mouth"></div></div></div>
+      <div><div class="ai-title">120 AI</div><div class="ai-sub">treino · alimentação · rotina</div></div>
+    </div>
+    <div class="ai-tools">
+        <button class="ai-gear" id="aiGear" aria-label="Configurar API">⚙</button>
+        <button class="ai-close" id="aiClose" aria-label="Fechar">×</button>
+      </div>
+  </div>
+  <div class="ai-messages" id="aiMessages"></div>
+  <div class="ai-input-wrap">
+    <div class="ai-input-row">
+      <textarea class="ai-input" id="aiInput" rows="1" placeholder="Pergunte qualquer coisa…"></textarea>
+      <button class="ai-send" id="aiSend">↑</button>
+    </div>
+    <div class="ai-hint">Funciona direto neste aparelho · toque na engrenagem para configurar a IA.</div>
+  </div>
+</section>
+
+
+<script>
+const START = new Date(2026,7,24,12,0,0); // 24/08/2026
+const PLAN = {
+  1:{name:"Costas + antebraço + abdômen",type:"Força",quote:"Disciplina é fazer o simples até ele começar a parecer inevitável.",exercises:[["Remada com elástico","3×10–15"],["Puxada alta com elástico","3×10–15"],["Rosca martelo","3×10–15"],["Rosca inversa","3×12–20"],["Extensão de punho","2×15–20"],["Prancha","3×25–45s"],["Elevação de joelhos","3×10–15"]]},
+  2:{name:"Peito + ombros + tríceps + abdômen",type:"Força",quote:"Não precisa parecer intenso. Precisa acontecer.",exercises:[["Flexão de braço","3×6–15"],["Desenvolvimento com elástico","3×10–15"],["Elevação lateral","3×12–20"],["Tríceps com elástico","3×12–20"],["Flexão fechada elevada","2×6–12"],["Prancha lateral","2×20–40s"],["Dead bug","3×6–10"]]},
+  3:{name:"Caminhada + mobilidade",type:"Leve",quote:"Recuperar também é treinar.",exercises:[["Caminhada confortável","20–40 min"],["Mobilidade","5 min"]]},
+  4:{name:"Costas + antebraço + abdômen II",type:"Força",quote:"O físico muda quando a rotina deixa de depender da vontade.",exercises:[["Remada unilateral","3×10–15"],["Pullover com elástico","3×12–20"],["Rosca de bíceps","3×10–15"],["Rosca martelo","2×12–15"],["Flexão de punho","2×15–20"],["Pegada com halter","3×30–60s"],["Abdominal reverso","3×10–15"],["Hollow hold fácil","3×15–30s"]]},
+  5:{name:"Tronco + braços + perna em manutenção",type:"Força",quote:"Força sem excesso. Consistência sem negociação.",exercises:[["Flexão de braço","3×6–15"],["Remada com elástico","3×10–15"],["Elevação lateral","2×12–20"],["Rosca inversa","2×12–20"],["Agachamento","2×10–15"],["Stiff com elástico","2×10–15"],["Panturrilha","2×15–25"],["Prancha","2×30–45s"]]},
+  6:{name:"Caminhada ou bike leve",type:"Opcional",quote:"Movimento leve ainda é movimento.",exercises:[["Caminhada ou bike","30–50 min"]]},
+  0:{name:"Livre + jejum leve opcional",type:"Descanso",quote:"Descanso não quebra a rotina. Ele sustenta a próxima semana.",exercises:[]}
+};
+const PHASES=[
+  {a:1,b:2,name:"ADAPTAÇÃO",text:"2 séries nos exercícios principais e 1–2 nos menores. Termine com cerca de 3 repetições sobrando."},
+  {a:3,b:4,name:"BASE",text:"Use as séries completas do plano. Continue parando 2–3 repetições antes da falha."},
+  {a:5,b:8,name:"CONSTRUÇÃO",text:"Ao alcançar o topo das repetições com técnica limpa, aumente um pouco a tensão do elástico."},
+  {a:9,b:12,name:"INTENSIFICAÇÃO",text:"Mantenha a tensão maior e faça a descida em 3 segundos em 1–2 exercícios por treino."}
+];
+const DOW=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const sleepOptions=["<5h","5–6h","6–7h","7–8h","8h+"];
+let selectedDate=new Date();
+
+function k(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function getData(d){return JSON.parse(localStorage.getItem("p120_"+k(d))||"{}")}
+function saveData(d,x){localStorage.setItem("p120_"+k(d),JSON.stringify(x));toast("Salvo")}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function monday(d){const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()+(x.getDay()===0?-6:1-x.getDay()));return x}
+function same(a,b){return k(a)===k(b)}
+function fmt(d){return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`}
+function programWeek(d){
+  const md=monday(d), diff=Math.floor((md-START)/(7*86400000));
+  if(diff<0) return 0;
+  return diff+1;
+}
+function phaseFor(w){
+  if(w<1) return {name:"PRÉ-INÍCIO",text:"O ciclo começa em 24/08/2026."};
+  if(w>12) return {name:"CICLO CONCLUÍDO",text:"As 12 semanas terminaram. Mantenha a semana 12 até revisar o próximo ciclo."};
+  return PHASES.find(p=>w>=p.a&&w<=p.b);
+}
+function toast(msg){const e=document.getElementById("toast");e.textContent=msg;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1000)}
+
+function renderTop(){
+  const now=new Date(), ws=monday(now), we=addDays(ws,6), w=programWeek(now), ph=phaseFor(w);
+  document.getElementById("weekLabel").textContent=w<1?"Pré-início":w<=12?`Semana ${w}/12`:"Ciclo concluído";
+  document.getElementById("dateRange").textContent=`${fmt(ws)} — ${fmt(we)}`;
+  const p=PLAN[now.getDay()];
+  document.getElementById("todayTitle").textContent=p.name;
+  document.getElementById("todayFocus").textContent=p.type;
+  document.getElementById("todayQuote").textContent=`“${p.quote}”`;
+  document.getElementById("phaseName").textContent=ph.name;
+  document.getElementById("phaseText").textContent=ph.text;
+}
+function renderDays(){
+  const wrap=document.getElementById("days");wrap.innerHTML="";
+  const ws=monday(new Date()), today=new Date();
+  for(let i=0;i<7;i++){
+    const d=addDays(ws,i), p=PLAN[d.getDay()], data=getData(d);
+    const el=document.createElement("div");
+    el.className="day"+(same(d,today)?" current":"")+(data.done?" done":"");
+    el.innerHTML=`<div><div class="dow">${DOW[d.getDay()]}</div><div class="date">${String(d.getDate()).padStart(2,'0')}</div><div class="workout">${p.name}</div><div class="tag">${p.type}</div></div><div class="sleep-mini">${data.sleep?"Sono · "+data.sleep:"Sono · —"}</div>`;
+    el.onclick=()=>{selectedDate=d;renderSelected()};wrap.appendChild(el);
+  }
+}
+function renderSelected(){
+  const p=PLAN[selectedDate.getDay()], data=getData(selectedDate), w=programWeek(selectedDate), ph=phaseFor(w);
+  document.getElementById("selectedDateLabel").textContent=`${DOW[selectedDate.getDay()]}, ${fmt(selectedDate)}`;
+  const sb=document.getElementById("sleepButtons");sb.innerHTML="";
+  sleepOptions.forEach(v=>{const b=document.createElement("button");b.className="sleep-btn"+(data.sleep===v?" active":"");b.textContent=v;b.onclick=()=>{data.sleep=v;saveData(selectedDate,data);renderSelected();renderDays()};sb.appendChild(b)});
+  let note="Marque uma faixa.";
+  if(data.sleep==="<5h") note="Hoje: reduza o volume. Não force.";
+  if(data.sleep==="5–6h") note="Treino moderado. Sem buscar falha.";
+  if(data.sleep==="6–7h") note="Treino normal, com controle.";
+  if(data.sleep==="7–8h"||data.sleep==="8h+") note="Boa base para treino completo.";
+  document.getElementById("sleepNote").textContent=note;
+
+  const wd=document.getElementById("workoutDetails");
+  if(!p.exercises.length){
+    wd.innerHTML=`<div style="font-size:22px;font-weight:650">${p.name}</div><div class="muted tiny" style="margin-top:7px">${ph.text}</div>`;
+  }else{
+    wd.innerHTML=`<div style="font-size:22px;font-weight:650;margin-bottom:8px">${p.name}</div>`+
+      p.exercises.map((x,i)=>`<details ${i<2?"open":""}><summary>${x[0]} <span>${x[1]}</span></summary><div class="exercise">${w<=2&&w>=1?"Nas semanas 1–2, faça menos séries conforme a fase de adaptação.":ph.text}</div></details>`).join("");
+  }
+  const btn=document.getElementById("doneBtn");
+  btn.textContent=data.done?"Treino concluído ✓":"Marcar treino feito";
+  btn.className="primary"+(data.done?" doneBtn":"");
+  btn.onclick=()=>{data.done=!data.done;saveData(selectedDate,data);renderSelected();renderDays();renderProgress()};
+  document.getElementById("resetDayBtn").onclick=()=>{localStorage.removeItem("p120_"+k(selectedDate));renderSelected();renderDays();renderProgress();toast("Dia limpo")};
+}
+function renderProgress(){
+  const ws=monday(new Date());let c=0;[0,1,3,4].forEach(i=>{if(getData(addDays(ws,i)).done)c++});
+  document.getElementById("doneCount").textContent=c;document.getElementById("progressBar").style.width=(c/4*100)+"%";
+}
+function renderFast(){
+  const sunday=addDays(monday(new Date()),6), data=getData(sunday), b=document.getElementById("fastBtn");
+  b.textContent=data.fast?"Jejum marcado ✓":"Marcar jejum";
+  b.className="fast-btn"+(data.fast?" active":"");
+  b.onclick=()=>{data.fast=!data.fast;saveData(sunday,data);renderFast()};
+}
+renderTop();renderDays();renderSelected();renderProgress();renderFast();
+
+// ---------- Chat 120 AI ----------
+const aiFab = document.getElementById("aiFab");
+const aiPanel = document.getElementById("aiPanel");
+const aiClose = document.getElementById("aiClose");
+const aiInput = document.getElementById("aiInput");
+const aiSend = document.getElementById("aiSend");
+const aiMessages = document.getElementById("aiMessages");
+let aiBusy = false;
+
+const aiGear=document.getElementById("aiGear");
+const aiSettings=document.getElementById("aiSettings");
+const groqKey=document.getElementById("groqKey");
+const groqModel=document.getElementById("groqModel");
+const saveKeyBtn=document.getElementById("saveKeyBtn");
+const clearKeyBtn=document.getElementById("clearKeyBtn");
+const keyStatus=document.getElementById("keyStatus");
+
+const APP_VERSION="1.1.0";
+const DATA_SCHEMA=1;
+const installBtn=document.getElementById("installBtn");
+const exportBtn=document.getElementById("exportBtn");
+const importBtn=document.getElementById("importBtn");
+const importFile=document.getElementById("importFile");
+const persistBtn=document.getElementById("persistBtn");
+const storageStatus=document.getElementById("storageStatus");
+const installNote=document.getElementById("installNote");
+let deferredInstallPrompt=null;
+
+function p120DataKeys(){
+  const keys=[];
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(key && key.startsWith("p120_") && key!=="p120_groq_key") keys.push(key);
+  }
+  return keys.sort();
+}
+function buildBackup(){
+  const data={};
+  p120DataKeys().forEach(key=>data[key]=localStorage.getItem(key));
+  return {
+    app:"Projetos 120",
+    appVersion:APP_VERSION,
+    schema:DATA_SCHEMA,
+    exportedAt:new Date().toISOString(),
+    startDate:"2026-08-24",
+    data
+  };
+}
+function downloadBackup(){
+  const payload=JSON.stringify(buildBackup(),null,2);
+  const blob=new Blob([payload],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=`Projetos120_backup_${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  localStorage.setItem("p120_last_backup",new Date().toISOString());
+  toast("Backup exportado");
+}
+async function restoreBackup(file){
+  const text=await file.text();
+  const backup=JSON.parse(text);
+  if(!backup || backup.app!=="Projetos 120" || !backup.data || typeof backup.data!=="object"){
+    throw new Error("Backup inválido");
+  }
+  Object.entries(backup.data).forEach(([key,value])=>{
+    if(key.startsWith("p120_") && key!=="p120_groq_key"){
+      localStorage.setItem(key,String(value));
+    }
+  });
+  localStorage.setItem("p120_restored_at",new Date().toISOString());
+  renderTop();renderDays();renderSelected();renderProgress();renderFast();
+  toast("Backup restaurado");
+}
+async function updateStorageStatus(){
+  if(!navigator.storage || !navigator.storage.persisted){
+    storageStatus.querySelector("span:last-child").textContent="proteção não disponível";
+    return;
+  }
+  try{
+    const yes=await navigator.storage.persisted();
+    storageStatus.classList.toggle("ok",yes);
+    storageStatus.querySelector("span:last-child").textContent=yes?"dados protegidos pelo navegador":"armazenamento padrão";
+  }catch(e){}
+}
+async function requestPersistentStorage(){
+  if(!navigator.storage || !navigator.storage.persist){
+    toast("Proteção não disponível");
+    return;
+  }
+  try{
+    const granted=await navigator.storage.persist();
+    await updateStorageStatus();
+    toast(granted?"Dados protegidos":"Navegador não concedeu proteção");
+  }catch(e){toast("Não foi possível proteger")}
+}
+function standaloneMode(){
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone===true;
+}
+function updateInstallUI(){
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(standaloneMode()){
+    installBtn.textContent="App instalado ✓";
+    installBtn.disabled=true;
+    installNote.style.display="none";
+  }else if(deferredInstallPrompt){
+    installBtn.textContent="Instalar app";
+    installBtn.disabled=false;
+    installNote.style.display="none";
+  }else if(ios){
+    installBtn.textContent="Instalar no iPhone";
+    installBtn.disabled=false;
+    installNote.textContent="No Safari: Compartilhar → Adicionar à Tela de Início.";
+    installNote.style.display="block";
+  }else{
+    installBtn.textContent="Instalar app";
+    installBtn.disabled=false;
+    installNote.textContent="Abra esta versão por HTTPS para habilitar a instalação.";
+    installNote.style.display="block";
+  }
+}
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();
+  deferredInstallPrompt=e;
+  updateInstallUI();
+});
+window.addEventListener("appinstalled",()=>{
+  deferredInstallPrompt=null;
+  updateInstallUI();
+  toast("Projetos 120 instalado");
+});
+installBtn.onclick=async()=>{
+  if(standaloneMode()) return;
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    try{await deferredInstallPrompt.userChoice;}catch(e){}
+    deferredInstallPrompt=null;
+    updateInstallUI();
+    return;
+  }
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(ios){
+    installNote.textContent="No Safari: toque em Compartilhar e depois em “Adicionar à Tela de Início”.";
+    installNote.style.display="block";
+  }else{
+    installNote.textContent="A instalação exige que o app esteja publicado em HTTPS.";
+    installNote.style.display="block";
+  }
+};
+exportBtn.onclick=downloadBackup;
+importBtn.onclick=()=>importFile.click();
+importFile.addEventListener("change",async()=>{
+  const file=importFile.files && importFile.files[0];
+  if(!file)return;
+  try{await restoreBackup(file);}
+  catch(e){toast("Backup inválido");}
+  finally{importFile.value="";}
+});
+persistBtn.onclick=requestPersistentStorage;
+
+
+function refreshKeyStatus(){
+  const has=!!(localStorage.getItem("p120_groq_key")||"").trim();
+  keyStatus.textContent=has?"Chave configurada neste celular.":"Nenhuma chave configurada.";
+  keyStatus.className="key-status"+(has?" ok":"");
+  groqModel.value=localStorage.getItem("p120_groq_model")||"openai/gpt-oss-20b";
+}
+function openAiSettings(){
+  groqKey.value="";
+  refreshKeyStatus();
+  aiSettings.classList.add("open");
+  setTimeout(()=>groqKey.focus(),80);
+}
+function closeAiSettings(){aiSettings.classList.remove("open")}
+aiGear.onclick=openAiSettings;
+aiSettings.addEventListener("click",e=>{if(e.target===aiSettings)closeAiSettings()});
+saveKeyBtn.onclick=()=>{
+  const v=groqKey.value.trim();
+  if(v) localStorage.setItem("p120_groq_key",v);
+  localStorage.setItem("p120_groq_model",groqModel.value);
+  refreshKeyStatus();
+  closeAiSettings();
+  toast("IA configurada");
+};
+clearKeyBtn.onclick=()=>{
+  localStorage.removeItem("p120_groq_key");
+  groqKey.value="";
+  refreshKeyStatus();
+  toast("Chave apagada");
+};
+
+
+function aiHistory(){
+  try { return JSON.parse(localStorage.getItem("p120_ai_history") || "[]"); }
+  catch(e){ return []; }
+}
+function saveAiHistory(h){
+  localStorage.setItem("p120_ai_history", JSON.stringify(h.slice(-30)));
+}
+function addMsg(role, text, persist=true){
+  const div=document.createElement("div");
+  div.className="msg "+(role==="user"?"user":role==="ai"?"ai":"meta");
+  div.textContent=text;
+  aiMessages.appendChild(div);
+  aiMessages.scrollTop=aiMessages.scrollHeight;
+  if(persist && (role==="user" || role==="ai")){
+    const h=aiHistory(); h.push({role,content:text}); saveAiHistory(h);
+  }
+}
+function renderAiHistory(){
+  aiMessages.innerHTML="";
+  const h=aiHistory();
+  if(!h.length){
+    addMsg("ai","Oi. Sou o 120 AI. Pergunte sobre o treino de hoje, execução dos exercícios, alimentação ou rotina.",false);
+  } else h.forEach(m=>addMsg(m.role,m.content,false));
+}
+function currentAiContext(){
+  const now=new Date(), p=PLAN[now.getDay()], data=getData(now), w=programWeek(now), ph=phaseFor(w);
+  return {
+    date:k(now),
+    program_week:w,
+    phase:ph.name,
+    phase_instruction:ph.text,
+    today_workout:p.name,
+    workout_type:p.type,
+    exercises:p.exercises.map(x=>({name:x[0],dose:x[1]})),
+    sleep:data.sleep || null,
+    equipment:["elásticos ajustáveis","halter de 5 kg","banco/degrau/apoios seguros"],
+    priorities:["antebraço","abdômen","costas","ombros"],
+    legs:"manutenção, não prioridade",
+    body_goal:"recomposição corporal: recuperar massa muscular e reduzir gordura"
+  };
+}
+async function askAi(){
+  const text=aiInput.value.trim();
+  if(!text || aiBusy) return;
+  aiBusy=true; aiInput.value=""; addMsg("user",text);
+  const loading=document.createElement("div");loading.className="msg meta";loading.textContent="pensando…";aiMessages.appendChild(loading);
+  aiMessages.scrollTop=aiMessages.scrollHeight;
+  try{
+    const history=aiHistory().slice(-12).map(m=>({role:m.role==="ai"?"assistant":"user",content:m.content}));
+    const apiKey=(localStorage.getItem("p120_groq_key")||"").trim();
+    const model=localStorage.getItem("p120_groq_model")||"openai/gpt-oss-20b";
+    if(!apiKey){
+      loading.remove();
+      aiPanel.classList.add("open");
+      openAiSettings();
+      addMsg("meta","Configure sua chave Groq na engrenagem para ativar o 120 AI.");
+      aiBusy=false;
+      return;
+    }
+
+    const systemPrompt=`Você é o 120 AI, assistente pessoal dentro do painel Projetos 120.
+Responda em português do Brasil, de forma curta, prática e didática.
+O usuário quer orientação sobre treino doméstico, alimentação básica, sono e rotina.
+Priorize execução segura, consistência e progressão gradual.
+Se a pergunta for como fazer um exercício, explique postura, movimento, respiração, erros comuns e alternativa com os equipamentos disponíveis.
+Não incentive dietas extremas, jejuns prolongados ou treino destrutivo.
+Diante de dor aguda, dor no peito, tontura, desmaio ou falta de ar desproporcional, oriente interromper o esforço e buscar avaliação médica.
+Contexto atual do painel: ${JSON.stringify(currentAiContext())}`;
+
+    const messages=[
+      {role:"system",content:systemPrompt},
+      ...history.slice(-10),
+      {role:"user",content:text}
+    ];
+
+    const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer "+apiKey
+      },
+      body:JSON.stringify({
+        model,
+        messages,
+        temperature:0.5,
+        max_completion_tokens:700
+      })
+    });
+
+    let data={};
+    try{ data=await res.json(); }catch(e){}
+    loading.remove();
+    if(!res.ok){
+      const msg=data?.error?.message || data?.error || `Erro ${res.status}`;
+      throw new Error(msg);
+    }
+    const reply=data?.choices?.[0]?.message?.content;
+    addMsg("ai",reply || "Não consegui responder.");
+  }catch(err){
+    loading.remove();
+    addMsg("meta","Não consegui conectar. Confira a chave, sua internet e tente novamente.");
+  }finally{aiBusy=false;aiInput.focus()}
+}
+aiFab.onclick=()=>{aiPanel.classList.toggle("open"); if(aiPanel.classList.contains("open")){renderAiHistory();setTimeout(()=>aiInput.focus(),80)}};
+aiClose.onclick=()=>aiPanel.classList.remove("open");
+aiSend.onclick=askAi;
+aiInput.addEventListener("keydown",e=>{
+  if(e.key==="Enter" && !e.shiftKey){e.preventDefault();askAi();}
+});
+
+
+// PWA
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  });
+}
+updateStorageStatus();
+updateInstallUI();
+
+</script>
+</body>
+</html>
